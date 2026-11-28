@@ -5,7 +5,7 @@ const SUPABASE_ANON_KEY =
 
 // --- Create Supabase client ---
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  db: { schema: '"Library"' },
+  db: { schema: 'Library' },
 });
 
 

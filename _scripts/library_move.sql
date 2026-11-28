@@ -26,4 +26,9 @@ ALTER FUNCTION "Library".get_filtered_authors(text, text[], text, text) SET sear
 ALTER FUNCTION "Library".get_filtered_countries(varchar, varchar, text, text[]) SET search_path = "Library";
 ALTER FUNCTION "Library".get_filtered_stats(varchar, varchar, text[]) SET search_path = "Library";
 
+GRANT USAGE ON SCHEMA "Library" TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA "Library" TO anon, authenticated, service_role;
+GRANT ALL ON ALL ROUTINES IN SCHEMA "Library" TO anon, authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA "Library" TO anon, authenticated, service_role;
+
 COMMIT;
