@@ -7,6 +7,7 @@ const SUPABASE_ANON_KEY =
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   db: { schema: 'Library' },
 });
+window.db = db;
 
 
 async function requireAuth() {
