@@ -1,3 +1,5 @@
+SET search_path TO "Library";
+
 CREATE OR REPLACE FUNCTION get_filtered_countries(
     p_library varchar DEFAULT NULL,
     p_continent varchar DEFAULT NULL,
@@ -61,4 +63,5 @@ BEGIN
         WHERE (p_status IS NULL OR "Country Status" = p_status)
         ORDER BY "#Books" DESC;
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql
+SET search_path = "Library";

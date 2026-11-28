@@ -1,3 +1,5 @@
+SET search_path TO "Library";
+
 CREATE POLICY "Access only to authenticated users" ON "Book" FOR ALL TO authenticated USING (auth.role() = 'authenticated');
 CREATE POLICY "Access only to authenticated users" ON "Author" FOR ALL TO authenticated USING (auth.role() = 'authenticated');
 CREATE POLICY "Access only to authenticated users" ON "Publisher" FOR ALL TO authenticated USING (auth.role() = 'authenticated');
