@@ -149,16 +149,26 @@ document.addEventListener("click", async (e) => {
     
     // Populate country options first
     await populateModalOptions('edit-country-select', 'Country');
+
+    const { data: authorRow, error: authorError } = await db
+      .from('Author')
+      .select('*')
+      .eq('ID', authorId)
+      .maybeSingle();
+    if (authorError) {
+      alert(`Error loading author: ${authorError.message}`);
+      return;
+    }
     
     // Set current values in the form
-    if (currentAuthor) {
-      document.querySelector('#edit-author-form input[name="Name"]').value = currentAuthor.Name || '';
-      document.getElementById('edit-is-author').checked = currentAuthor.isAuthor === true;
-      document.getElementById('edit-is-translator').checked = currentAuthor.isTranslator === true;
+    if (currentAuthor || authorRow) {
+      document.querySelector('#edit-author-form input[name="Name"]').value = (authorRow || currentAuthor).Name || '';
+      document.getElementById('edit-is-author').checked = authorRow?.isAuthor === true;
+      document.getElementById('edit-is-translator').checked = authorRow?.isTranslator === true;
       
       // Set the country dropdown value after a brief delay to ensure DOM is updated
       setTimeout(() => {
-        if (currentAuthor.Country) {
+        if (currentAuthor?.Country) {
           const countrySelect = document.getElementById('edit-country-select');
           const countryOptions = countrySelect.querySelectorAll('option');
           
