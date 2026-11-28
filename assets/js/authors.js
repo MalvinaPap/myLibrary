@@ -123,13 +123,17 @@ document.getElementById('add-author-btn').addEventListener('click', async () => 
   await Promise.all([
     populateModalOptions('modal-country-select', 'Country')
   ]);
+  document.getElementById('add-is-author').checked = false;
+  document.getElementById('add-is-translator').checked = false;
   new bootstrap.Modal(document.getElementById('addAuthorModal')).show();
 });
 
 handleFormSubmit('add-author-form', 'Author', d => {
   return {
     Name: d.Name || null,
-    CountryId: d.Country || null
+    CountryId: d.Country || null,
+    isAuthor: document.getElementById('add-is-author').checked,
+    isTranslator: document.getElementById('add-is-translator').checked
   };
 });
 
@@ -149,6 +153,8 @@ document.addEventListener("click", async (e) => {
     // Set current values in the form
     if (currentAuthor) {
       document.querySelector('#edit-author-form input[name="Name"]').value = currentAuthor.Name || '';
+      document.getElementById('edit-is-author').checked = currentAuthor.isAuthor === true;
+      document.getElementById('edit-is-translator').checked = currentAuthor.isTranslator === true;
       
       // Set the country dropdown value after a brief delay to ensure DOM is updated
       setTimeout(() => {
@@ -181,7 +187,10 @@ document.addEventListener("click", async (e) => {
 document.getElementById('edit-author-form').addEventListener('submit', async function(e) {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(this).entries());
-  const updateData = {};
+  const updateData = {
+    isAuthor: document.getElementById('edit-is-author').checked,
+    isTranslator: document.getElementById('edit-is-translator').checked
+  };
   if (data.Name) updateData.Name = data.Name;
   if (data.Country) updateData.CountryId = parseInt(data.Country, 10);
   if (!Object.keys(updateData).length) return;
