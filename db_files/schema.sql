@@ -53,6 +53,8 @@ CREATE TABLE Author (
   UserId uuid NOT NULL DEFAULT auth.uid(),
   Name character varying NOT NULL,
   CountryId bigint,
+  "isAuthor" boolean null,
+  "isTranslator" boolean null,
   CONSTRAINT Author_pkey PRIMARY KEY (ID),
   -- if referenced UserId deleted -> Restrict
   CONSTRAINT Author_UserId_fkey FOREIGN KEY (UserId) REFERENCES auth.users(id),
@@ -178,9 +180,8 @@ CREATE TABLE Type (
 
 -- translator_view VIEW
 CREATE OR REPLACE VIEW translator_view WITH (SECURITY_INVOKER=ON) AS
-SELECT DISTINCT "TranslatorId" AS "ID", a."Name" AS "Name"
-FROM "Book"
-INNER JOIN "Author" a ON a."ID" = "TranslatorId";
+SELECT DISTINCT a."ID", a."Name" AS "Name"
+FROM "Author" a where a."isTranslator" = true;
 
 -- language_view VIEW
 CREATE OR REPLACE VIEW language_view WITH (SECURITY_INVOKER=ON) AS
@@ -190,9 +191,8 @@ INNER JOIN "Language" l ON l."ID" = "LanguageId";
 
 -- author_view VIEW
 CREATE OR REPLACE VIEW author_view WITH (SECURITY_INVOKER=ON) AS
-SELECT DISTINCT "AuthorId" AS "ID", a."Name" AS "Name"
-FROM "BookAuthor" ba
-INNER JOIN "Author" a ON a."ID" = ba."AuthorId";
+SELECT DISTINCT a."ID", a."Name" AS "Name"
+FROM "Author" a where a."isAuthor" = true;
 
 -- book_full_view VIEW
 create or replace view book_full_view WITH (security_invoker=on) as

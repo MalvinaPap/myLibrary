@@ -207,8 +207,8 @@ document.getElementById('add-book-btn').addEventListener('click', async () => {
   await Promise.all([
     populateModalOptions('modal-publisher-select', 'Publisher'),
     populateModalOptions('modal-type-select', 'Type'),
-    populateModalOptions('modal-author-select', 'Author'),
-    populateModalOptions('modal-translator-select', 'Author'),
+    populateModalOptions('modal-author-select', 'author_view'),
+    populateModalOptions('modal-translator-select', 'translator_view'),
     populateModalOptions('modal-language-select', 'Language'),
     populateModalOptions('modal-original-language-select', 'Language'),
     populateModalOptions('modal-status-select', 'Status'),
@@ -285,7 +285,7 @@ document.addEventListener("click", async (e) => {
     await Promise.all([
       populateModalOptions('edit-status-select', 'Status'),
       populateModalOptions('edit-library-select', 'LibraryLocation'),
-      populateModalOptions('edit-translator-select', 'Author'),
+      populateModalOptions('edit-translator-select', 'translator_view'),
       populateModalOptions('edit-group-select', 'Group'),
       populateModalOptions('edit-publisher-select', 'Publisher'),
       populateModalOptions('edit-type-select', 'Type'),
@@ -325,7 +325,7 @@ document.addEventListener("click", async (e) => {
     }
   }
   if (e.target.classList.contains('add-author-btn')) {
-    await showModal('addAuthorModal', 'add-author-form', 'addAuthorModalLabel', `Add Author (Book ID: ${bookId})`, 'modal-author-select-1', 'Author', bookId);
+    await showModal('addAuthorModal', 'add-author-form', 'addAuthorModalLabel', `Add Author (Book ID: ${bookId})`, 'modal-author-select-1', 'author_view', bookId);
   }
   if (e.target.classList.contains('add-label-btn')) {
     await showModal('addLabelModal', 'add-label-form', 'addLabelModalLabel', `Add Label (Book ID: ${bookId})`, 'modal-label-select', 'Label', bookId);
