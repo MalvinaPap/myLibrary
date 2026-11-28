@@ -1,3 +1,5 @@
+SET search_path TO "Library";
+
 CREATE OR REPLACE FUNCTION get_filtered_stats(
     p_library varchar DEFAULT NULL,
     p_continent varchar DEFAULT NULL,
@@ -54,4 +56,5 @@ BEGIN
         WHERE (p_continent IS NULL OR s."Continent" = p_continent)
         ORDER BY s."Continent";
 END;
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql
+SET search_path = "Library";

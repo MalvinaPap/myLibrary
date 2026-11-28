@@ -123,13 +123,17 @@ document.getElementById('add-author-btn').addEventListener('click', async () => 
   await Promise.all([
     populateModalOptions('modal-country-select', 'Country')
   ]);
+  document.getElementById('add-is-author').checked = false;
+  document.getElementById('add-is-translator').checked = false;
   new bootstrap.Modal(document.getElementById('addAuthorModal')).show();
 });
 
 handleFormSubmit('add-author-form', 'Author', d => {
   return {
     Name: d.Name || null,
-    CountryId: d.Country || null
+    CountryId: d.Country || null,
+    isAuthor: document.getElementById('add-is-author').checked,
+    isTranslator: document.getElementById('add-is-translator').checked
   };
 });
 
@@ -145,14 +149,26 @@ document.addEventListener("click", async (e) => {
     
     // Populate country options first
     await populateModalOptions('edit-country-select', 'Country');
+
+    const { data: authorRow, error: authorError } = await db
+      .from('Author')
+      .select('*')
+      .eq('ID', authorId)
+      .maybeSingle();
+    if (authorError) {
+      alert(`Error loading author: ${authorError.message}`);
+      return;
+    }
     
     // Set current values in the form
-    if (currentAuthor) {
-      document.querySelector('#edit-author-form input[name="Name"]').value = currentAuthor.Name || '';
+    if (currentAuthor || authorRow) {
+      document.querySelector('#edit-author-form input[name="Name"]').value = (authorRow || currentAuthor).Name || '';
+      document.getElementById('edit-is-author').checked = authorRow?.isAuthor === true;
+      document.getElementById('edit-is-translator').checked = authorRow?.isTranslator === true;
       
       // Set the country dropdown value after a brief delay to ensure DOM is updated
       setTimeout(() => {
-        if (currentAuthor.Country) {
+        if (currentAuthor?.Country) {
           const countrySelect = document.getElementById('edit-country-select');
           const countryOptions = countrySelect.querySelectorAll('option');
           
@@ -181,7 +197,10 @@ document.addEventListener("click", async (e) => {
 document.getElementById('edit-author-form').addEventListener('submit', async function(e) {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(this).entries());
-  const updateData = {};
+  const updateData = {
+    isAuthor: document.getElementById('edit-is-author').checked,
+    isTranslator: document.getElementById('edit-is-translator').checked
+  };
   if (data.Name) updateData.Name = data.Name;
   if (data.Country) updateData.CountryId = parseInt(data.Country, 10);
   if (!Object.keys(updateData).length) return;

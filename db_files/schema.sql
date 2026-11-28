@@ -1,8 +1,11 @@
 
 ---> Updates to referenced entities do not affect the central entity.
 
+CREATE SCHEMA IF NOT EXISTS "Library";
+SET search_path TO "Library";
+
 -- Book Table
-CREATE TABLE public.Book (
+CREATE TABLE Book (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   created_at timestamp without time zone NOT NULL DEFAULT now(),
   UserId uuid NOT NULL DEFAULT auth.uid(),
@@ -26,70 +29,72 @@ CREATE TABLE public.Book (
   -- if referenced UserId deleted -> Restrict
   CONSTRAINT Book_UserId_fkey FOREIGN KEY (UserId) REFERENCES auth.users(id),
   -- if referenced BookId deleted -> Set Null
-  CONSTRAINT Book_GroupId_fkey FOREIGN KEY (GroupId) REFERENCES public.Group(ID),
+  CONSTRAINT Book_GroupId_fkey FOREIGN KEY (GroupId) REFERENCES Group(ID),
   -- if referenced LibraryLocationId deleted -> Restrict
-  CONSTRAINT Book_LibraryLocationId_fkey FOREIGN KEY (LibraryLocationId) REFERENCES public.LibraryLocation(ID),
+  CONSTRAINT Book_LibraryLocationId_fkey FOREIGN KEY (LibraryLocationId) REFERENCES LibraryLocation(ID),
   -- if referenced PublisherId deleted -> Set Null
-  CONSTRAINT Book_PublisherId_fkey FOREIGN KEY (PublisherId) REFERENCES public.Publisher(ID),
+  CONSTRAINT Book_PublisherId_fkey FOREIGN KEY (PublisherId) REFERENCES Publisher(ID),
   -- if referenced TypeId deleted -> Set Null
-  CONSTRAINT Book_TypeId_fkey FOREIGN KEY (TypeId) REFERENCES public.Type(ID),
+  CONSTRAINT Book_TypeId_fkey FOREIGN KEY (TypeId) REFERENCES Type(ID),
   -- if referenced TranslatorId deleted -> Set Null
-  CONSTRAINT Book_TranslatorId_fkey FOREIGN KEY (TranslatorId) REFERENCES public.Author(ID),
+  CONSTRAINT Book_TranslatorId_fkey FOREIGN KEY (TranslatorId) REFERENCES Author(ID),
   -- if referenced StatusId deleted -> Restrict
-  CONSTRAINT Book_StatusId_fkey FOREIGN KEY (StatusId) REFERENCES public.Status(ID),
+  CONSTRAINT Book_StatusId_fkey FOREIGN KEY (StatusId) REFERENCES Status(ID),
   -- if referenced LanguageId deleted -> Restrict
-  CONSTRAINT Book_LanguageId_fkey FOREIGN KEY (LanguageId) REFERENCES public.Language(ID),
+  CONSTRAINT Book_LanguageId_fkey FOREIGN KEY (LanguageId) REFERENCES Language(ID),
   -- if referenced OriginalLanguageId deleted -> Set Null
-  CONSTRAINT Book_OriginalLanguageId_fkey FOREIGN KEY (OriginalLanguageId) REFERENCES public.Language(ID)
+  CONSTRAINT Book_OriginalLanguageId_fkey FOREIGN KEY (OriginalLanguageId) REFERENCES Language(ID)
 );
 
 -- Author Table
-CREATE TABLE public.Author (
+CREATE TABLE Author (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   created_at timestamp without time zone NOT NULL DEFAULT now(),
   UserId uuid NOT NULL DEFAULT auth.uid(),
   Name character varying NOT NULL,
   CountryId bigint,
+  "isAuthor" boolean null,
+  "isTranslator" boolean null,
   CONSTRAINT Author_pkey PRIMARY KEY (ID),
   -- if referenced UserId deleted -> Restrict
   CONSTRAINT Author_UserId_fkey FOREIGN KEY (UserId) REFERENCES auth.users(id),
   -- if referenced CountryId deleted -> Set Null
-  CONSTRAINT Author_CountryId_fkey FOREIGN KEY (CountryId) REFERENCES public.Country(ID)
+  CONSTRAINT Author_CountryId_fkey FOREIGN KEY (CountryId) REFERENCES Country(ID)
 );
 
 -- BookAuthor Table
-CREATE TABLE public.BookAuthor (
+CREATE TABLE BookAuthor (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   BookId bigint NOT NULL,
   AuthorId bigint NOT NULL,
   CONSTRAINT BookAuthor_pkey PRIMARY KEY (ID),
   -- if referenced BookId deleted -> Cascade
-  CONSTRAINT BookAuthor_BookId_fkey FOREIGN KEY (BookId) REFERENCES public.Book(ID),
+  CONSTRAINT BookAuthor_BookId_fkey FOREIGN KEY (BookId) REFERENCES Book(ID),
   -- if referenced AuthorId deleted -> Cascade
-  CONSTRAINT BookAuthor_AuthorId_fkey FOREIGN KEY (AuthorId) REFERENCES public.Author(ID)
+  CONSTRAINT BookAuthor_AuthorId_fkey FOREIGN KEY (AuthorId) REFERENCES Author(ID)
 );
 
 -- BookLabel Table
-CREATE TABLE public.BookLabel (
+CREATE TABLE BookLabel (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   BookId bigint NOT NULL,
   LabelId bigint NOT NULL,
   CONSTRAINT BookLabel_pkey PRIMARY KEY (ID),
   -- if referenced LabelId deleted -> Cascade
-  CONSTRAINT BookLabel_LabelId_fkey FOREIGN KEY (LabelId) REFERENCES public.Label(ID),
+  CONSTRAINT BookLabel_LabelId_fkey FOREIGN KEY (LabelId) REFERENCES Label(ID),
   -- if referenced BookId deleted -> Cascade
-  CONSTRAINT BookTheme_BookId_fkey FOREIGN KEY (BookId) REFERENCES public.Book(ID)
+  CONSTRAINT BookTheme_BookId_fkey FOREIGN KEY (BookId) REFERENCES Book(ID)
 );
 
 -- Continent Table
-CREATE TABLE public.Continent (
+CREATE TABLE Continent (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   Name character varying UNIQUE,
   CONSTRAINT Continent_pkey PRIMARY KEY (ID)
 );
 
 -- Country Table
-CREATE TABLE public.Country (
+CREATE TABLE Country (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   Name character varying NOT NULL UNIQUE,
   ContinentId bigint NOT NULL,
@@ -98,11 +103,11 @@ CREATE TABLE public.Country (
   PopulationShare numeric,
   CONSTRAINT Country_pkey PRIMARY KEY (ID),
   -- if referenced ContinentId deleted -> Restrict
-  CONSTRAINT Country_ContinentId_fkey FOREIGN KEY (ContinentId) REFERENCES public.Continent(ID)
+  CONSTRAINT Country_ContinentId_fkey FOREIGN KEY (ContinentId) REFERENCES Continent(ID)
 );
 
 -- Group Table
-CREATE TABLE public.Group (
+CREATE TABLE Group (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   UserId uuid NOT NULL DEFAULT auth.uid(),
   Name character varying NOT NULL,
@@ -112,7 +117,7 @@ CREATE TABLE public.Group (
 );
 
 -- Label Table
-CREATE TABLE public.Label (
+CREATE TABLE Label (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   UserId uuid NOT NULL DEFAULT auth.uid(),
   Name character varying NOT NULL,
@@ -122,14 +127,14 @@ CREATE TABLE public.Label (
 );
 
 -- Language Table
-CREATE TABLE public.Language (
+CREATE TABLE Language (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   Name character varying,
   CONSTRAINT Language_pkey PRIMARY KEY (ID)
 );
 
 -- LibraryLocation Table
-CREATE TABLE public.LibraryLocation (
+CREATE TABLE LibraryLocation (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
   UserId uuid NOT NULL DEFAULT auth.uid(),
   Name character varying NOT NULL,
@@ -139,7 +144,7 @@ CREATE TABLE public.LibraryLocation (
 );
 
 -- Publisher Table
-CREATE TABLE public.Publisher (
+CREATE TABLE Publisher (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   created_at timestamp without time zone NOT NULL DEFAULT now(),
   UserId uuid NOT NULL DEFAULT auth.uid(),
@@ -149,18 +154,18 @@ CREATE TABLE public.Publisher (
   -- if referenced UserId deleted -> Restrict
   CONSTRAINT Publisher_UserId_fkey FOREIGN KEY (UserId) REFERENCES auth.users(id),
   -- if referenced CountryId deleted -> Set Null
-  CONSTRAINT Publisher_CountryId_fkey FOREIGN KEY (CountryId) REFERENCES public.Country(ID)
+  CONSTRAINT Publisher_CountryId_fkey FOREIGN KEY (CountryId) REFERENCES Country(ID)
 );
 
 -- Status Table 
-CREATE TABLE public.Status (
+CREATE TABLE Status (
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   Name character varying NOT NULL UNIQUE,
   CONSTRAINT Status_pkey PRIMARY KEY (ID)
 );
 
 -- Type Table
-CREATE TABLE public.Type (
+CREATE TABLE Type (
   Name character varying NOT NULL,
   ID bigint GENERATED ALWAYS AS IDENTITY NOT NULL UNIQUE,
   UserId uuid DEFAULT auth.uid(),
@@ -175,9 +180,8 @@ CREATE TABLE public.Type (
 
 -- translator_view VIEW
 CREATE OR REPLACE VIEW translator_view WITH (SECURITY_INVOKER=ON) AS
-SELECT DISTINCT "TranslatorId" AS "ID", a."Name" AS "Name"
-FROM "Book"
-INNER JOIN "Author" a ON a."ID" = "TranslatorId";
+SELECT DISTINCT a."ID", a."Name" AS "Name"
+FROM "Author" a where a."isTranslator" = true;
 
 -- language_view VIEW
 CREATE OR REPLACE VIEW language_view WITH (SECURITY_INVOKER=ON) AS
@@ -187,9 +191,8 @@ INNER JOIN "Language" l ON l."ID" = "LanguageId";
 
 -- author_view VIEW
 CREATE OR REPLACE VIEW author_view WITH (SECURITY_INVOKER=ON) AS
-SELECT DISTINCT "AuthorId" AS "ID", a."Name" AS "Name"
-FROM "BookAuthor" ba
-INNER JOIN "Author" a ON a."ID" = ba."AuthorId";
+SELECT DISTINCT a."ID", a."Name" AS "Name"
+FROM "Author" a where a."isAuthor" = true;
 
 -- book_full_view VIEW
 create or replace view book_full_view WITH (security_invoker=on) as
